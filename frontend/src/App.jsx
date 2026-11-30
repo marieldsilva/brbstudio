@@ -15,6 +15,7 @@ import AdminBookingsPage from './pages/AdminBookingsPage.jsx';
 import AdminReschedulePage from './pages/AdminReschedulePage.jsx';
 import AdminCalendarPage from './pages/AdminCalendarPage.jsx';
 import AdminServicesPage from './pages/AdminServicesPage.jsx';
+import AdminClientsPage from './pages/AdminClientsPage.jsx';
 import AdminVouchersPage from './pages/AdminVouchersPage.jsx';
 import AdminReportsPage from './pages/AdminReportsPage.jsx';
 
@@ -52,6 +53,7 @@ export default function App() {
         <Route path="/admin/html/reschedule-requests.html" element={<AdminReschedulePage />} />
         <Route path="/admin/html/calendar.html" element={<AdminCalendarPage />} />
         <Route path="/admin/html/services.html" element={<AdminServicesPage />} />
+        <Route path="/admin/html/clients.html" element={<AdminClientsPage />} />
         <Route path="/admin/html/vouchers.html" element={<AdminVouchersPage />} />
         <Route path="/admin/html/reports.html" element={<AdminReportsPage />} />
         <Route
