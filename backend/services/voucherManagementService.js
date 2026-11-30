@@ -153,4 +153,11 @@ async function updateVoucher(rawId, body) {
   }
 }
 
-module.exports = { listVouchers, createVoucher, updateVoucher };
+async function deleteVoucher(rawId) {
+  const id = parseId(rawId);
+  if (!(await voucherModel.findById(id))) throw notFoundError();
+
+  await voucherModel.remove(id);
+}
+
+module.exports = { listVouchers, createVoucher, updateVoucher, deleteVoucher };
