@@ -12,6 +12,8 @@
   color: var(--color-muted);
 }
 
+/* ── Status tabs ─────────────────────────────────────────────────────── */
+
 .status-tabs {
   display: flex;
   flex-wrap: wrap;
@@ -42,6 +44,8 @@
   background: var(--color-brand);
   border-color: var(--color-brand);
 }
+
+/* ── Booking cards grid ──────────────────────────────────────────────── */
 
 .booking-cards {
   display: grid;
@@ -197,6 +201,8 @@
   opacity: 0.55;
 }
 
+/* ── Detail modal ────────────────────────────────────────────────────── */
+
 .modal-overlay {
   position: fixed;
   inset: 0;
@@ -250,6 +256,8 @@
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* ── Detail view inside modal ──────────────────────────────────────── */
 
 .detail {
   display: grid;
@@ -644,6 +652,8 @@
   font-size: 0.875rem;
 }
 
+/* ── Voucher ────────────────────────────────────────────────────────── */
+
 .detail__voucher {
   display: flex;
   gap: 0.5rem;
@@ -684,6 +694,8 @@
   opacity: 0.65;
   cursor: not-allowed;
 }
+
+/* ── Reschedule calendar area ───────────────────────────────────────── */
 
 .detail__reschedule {
   grid-column: 1 / -1;
@@ -765,6 +777,8 @@
   margin-top: 1.5rem;
 }
 
+/* ── Reschedule request notice ──────────────────────────────────────── */
+
 .detail__reschedule-notice {
   grid-column: 1 / -1;
   padding: 0.7rem 0.9rem;
@@ -788,6 +802,8 @@
   background: #fde0df;
   border-color: #e8a3a1;
 }
+
+/* ── Payment history list ───────────────────────────────────────────── */
 
 .payment-history {
   grid-column: 1 / -1;
@@ -857,6 +873,8 @@
   border-top: 1px solid #ebebef;
   margin-top: 0.5rem;
 }
+
+/* ── Responsive ────────────────────────────────────────────────────── */
 
 @media (max-width: 56rem) {
   .booking-cards {

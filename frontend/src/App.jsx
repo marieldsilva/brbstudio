@@ -43,11 +43,11 @@ export default function App() {
         <Route path="/customer/html/home.html" element={<HomePage />} />
         <Route path="/customer/html/login.html" element={<LoginPage />} />
         <Route path="/customer/html/register.html" element={<RegisterPage />} />
+        <Route path="/customer/html/book-service.html" element={<BookServicePage />} />
         <Route path="/customer/html/contract.html" element={<ContractPage />} />
         <Route path="/customer/html/my-bookings.html" element={<MyBookingsPage />} />
         <Route path="/customer/html/profile.html" element={<ProfilePage />} />
         <Route path="/customer/html/settings.html" element={<SettingsPage />} />
-        <Route path="/customer/html/book-service.html" element={<BookServicePage />} />
         <Route path="/admin/html/dashboard.html" element={<AdminDashboardPage />} />
         <Route path="/admin/html/payments.html" element={<AdminPaymentsPage />} />
         <Route path="/admin/html/bookings.html" element={<AdminBookingsPage />} />

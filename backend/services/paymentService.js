@@ -215,57 +215,53 @@ async function rejectPayment(rawId, rawReason) {
   return { id, status: 'Rejected' };
 }
 
-async function handleNetcorepayWebhook(event) {
+async function handleQuickPayWebhook(event) {
   const eventType = event?.type;
-  const providerPayment = event?.data?.object;
-  const terminalStatuses = {
-    'payment.failed': 'failed',
-    'payment.expired': 'expired',
-    'payment.cancelled': 'cancelled',
-    'payment.canceled': 'canceled',
-  };
-  const isSuccess = eventType === 'payment.succeeded';
-  const rejectedStatus = terminalStatuses[eventType];
+  const checkout = event?.data;
+  const isSuccess = eventType === 'checkout.paid';
+  const isExpired = eventType === 'checkout.expired';
 
-  if (!isSuccess && !rejectedStatus) return { status: 'ignored' };
+  if (!isSuccess && !isExpired) return { status: 'ignored' };
 
-  const providerPaymentId = providerPayment?.id;
-  const idempotencyKey = providerPayment?.metadata?.checkout_key;
-  const amountCents = parseAmountToCents(providerPayment?.amount);
-  const expectedStatus = isSuccess ? 'succeeded' : rejectedStatus;
+  const checkoutId = checkout?.id;
+  const idempotencyKey = checkout?.metadata?.checkout_key;
+  const amountCents = checkout?.amount;
+  const expectedStatus = isSuccess ? 'paid' : 'expired';
 
   if (
-    typeof providerPaymentId !== 'string' ||
-    !/^pay_[A-Za-z0-9_-]{1,45}$/.test(providerPaymentId) ||
-    providerPayment?.status !== expectedStatus ||
-    providerPayment?.currency !== 'PHP' ||
-    providerPayment?.method !== 'gcash_qr' ||
-    amountCents === null ||
+    typeof checkoutId !== 'string' ||
+    !/^cs_[A-Za-z0-9_-]{1,60}$/.test(checkoutId) ||
+    checkout?.status !== expectedStatus ||
+    checkout?.currency !== 'PHP' ||
+    !Number.isSafeInteger(amountCents) ||
+    amountCents % 100 !== 0 ||
+    typeof event?.livemode !== 'boolean' ||
+    checkout?.livemode !== event.livemode ||
     (idempotencyKey !== undefined &&
       (typeof idempotencyKey !== 'string' ||
         !/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(idempotencyKey)))
   ) {
-    throw new Error('NetCorePay sent an invalid payment event.');
+    throw new Error('QuickPay sent an invalid checkout event.');
   }
 
   const result = await withTransaction(async (connection) => {
     const matchedPayment = await paymentModel.findGatewayByReference(
       connection,
-      providerPaymentId,
+      checkoutId,
       idempotencyKey
     );
-    if (!matchedPayment) throw new Error(`No local payment matches NetCorePay payment ${providerPaymentId}.`);
+    if (!matchedPayment) throw new Error(`No local payment matches QuickPay checkout ${checkoutId}.`);
 
     const booking = await bookingManagementModel.lockById(connection, matchedPayment.bookingId);
     if (!booking) throw new Error(`Booking for payment ${matchedPayment.id} no longer exists.`);
     const payment = await paymentModel.findForUpdate(connection, matchedPayment.id);
-    if (!payment || payment.referenceNumber !== providerPaymentId && payment.referenceNumber !== idempotencyKey) {
-      throw new Error(`NetCorePay payment ${providerPaymentId} no longer matches the local payment.`);
+    if (!payment || payment.referenceNumber !== checkoutId && payment.referenceNumber !== idempotencyKey) {
+      throw new Error(`QuickPay checkout ${checkoutId} no longer matches the local payment.`);
     }
 
-    const metadataPaymentId = providerPayment?.metadata?.payment_record_id;
+    const metadataPaymentId = checkout?.metadata?.payment_record_id;
     if (metadataPaymentId !== undefined && String(payment.id) !== String(metadataPaymentId)) {
-      throw new Error(`NetCorePay payment ${providerPaymentId} has mismatched booking metadata.`);
+      throw new Error(`QuickPay checkout ${checkoutId} has mismatched booking metadata.`);
     }
 
     if (payment.status === 'Verified') return { status: 'duplicate' };
@@ -277,31 +273,31 @@ async function handleNetcorepayWebhook(event) {
     if (
       payment.method !== 'GCash' ||
       toCents(payment.amount) !== amountCents ||
-      (providerPayment?.metadata?.booking_id !== undefined &&
-        String(booking.id) !== String(providerPayment.metadata.booking_id))
+      (checkout?.metadata?.booking_id !== undefined &&
+        String(booking.id) !== String(checkout.metadata.booking_id))
     ) {
-      throw new Error(`NetCorePay payment ${providerPaymentId} does not match the local payment.`);
+      throw new Error(`QuickPay checkout ${checkoutId} does not match the local payment.`);
     }
 
-    if (!isSuccess) {
-      const reason = rejectedStatus === 'expired'
-        ? 'NetCorePay checkout expired before payment was completed.'
-        : rejectedStatus === 'cancelled' || rejectedStatus === 'canceled'
-          ? 'NetCorePay checkout was cancelled before payment was completed.'
-          : 'NetCorePay reported that the payment failed.';
-      await paymentModel.markGatewayRejected(connection, payment.id, providerPaymentId, reason);
+    if (isExpired) {
+      await paymentModel.markGatewayRejected(
+        connection,
+        payment.id,
+        checkoutId,
+        'QuickPay checkout expired before payment was completed.'
+      );
       await voucherRedemptionService.releaseIfNoActivePayment(connection, booking);
       return { status: 'rejected' };
     }
 
     if (!PAYABLE_STATUSES.includes(booking.status)) {
-      throw new Error(`NetCorePay payment ${providerPaymentId} belongs to a non-payable booking.`);
+      throw new Error(`QuickPay checkout ${checkoutId} belongs to a non-payable booking.`);
     }
 
     const totalCents = toCents(booking.totalAmount);
     const paidCents = toCents(booking.amountPaid);
     if (paidCents + amountCents > totalCents) {
-      throw new Error(`NetCorePay payment ${providerPaymentId} exceeds the booking balance.`);
+      throw new Error(`QuickPay checkout ${checkoutId} exceeds the booking balance.`);
     }
 
     return { status: payment.proofUrl ? 'awaiting_review' : 'awaiting_proof' };
@@ -309,7 +305,7 @@ async function handleNetcorepayWebhook(event) {
 
   if (result.status === 'terminal') {
     console.warn(
-      `Ignoring NetCorePay payment ${providerPaymentId}: local payment is already ${result.paymentStatus}.`
+      `Ignoring QuickPay checkout ${checkoutId}: local payment is already ${result.paymentStatus}.`
     );
   }
 
@@ -411,6 +407,6 @@ module.exports = {
   verifyPayment,
   rejectPayment,
   recordPayment,
-  handleNetcorepayWebhook,
+  handleQuickPayWebhook,
   sendReceipt,
 };
