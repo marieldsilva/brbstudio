@@ -17,4 +17,12 @@ async function details(req, res, next) {
   }
 }
 
-module.exports = { list, details };
+async function findByEmail(req, res, next) {
+  try {
+    res.json(await clientService.getClientByEmail(req.query.email));
+  } catch (error) {
+    sendError(error, res, next);
+  }
+}
+
+module.exports = { list, details, findByEmail };
