@@ -26,6 +26,7 @@ const adminReportRoutes = require('./routes/adminReportRoutes');
 const adminVoucherRoutes = require('./routes/adminVoucherRoutes');
 const adminRescheduleRoutes = require('./routes/adminRescheduleRoutes');
 const adminClientRoutes = require('./routes/adminClientRoutes');
+const adminWalkInRoutes = require('./routes/adminWalkInRoutes');
 const customerBookingRoutes = require('./routes/customerBookingRoutes');
 const customerDashboardRoutes = require('./routes/customerDashboardRoutes');
 const contractRoutes = require('./routes/contractRoutes');
@@ -85,6 +86,7 @@ app.use('/api/admin/reports', adminReportRoutes);
 app.use('/api/admin/vouchers', adminVoucherRoutes);
 app.use('/api/admin/reschedule', adminRescheduleRoutes);
 app.use('/api/admin/clients', adminClientRoutes);
+app.use('/api/admin/walk-in', adminWalkInRoutes);
 
 app.use('/api', (req, res) => {
   res.status(404).json({ message: 'Endpoint not found.' });
