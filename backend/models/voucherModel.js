@@ -115,6 +115,10 @@ async function update(id, { code, name, discountType, discountValue, startDate, 
   );
 }
 
+async function remove(id) {
+  await pool.query('DELETE FROM voucher WHERE voucher_id = ?', [id]);
+}
+
 async function verifySchema() {
   const { problems } = await findMissingColumnProblems('voucher', REQUIRED_COLUMNS);
 
@@ -135,5 +139,6 @@ module.exports = {
   countBookingReferences,
   create,
   update,
+  remove,
   verifySchema,
 };
