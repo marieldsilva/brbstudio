@@ -88,8 +88,45 @@ async function findSummary() {
   return row;
 }
 
+async function findById(id) {
+  const [[row]] = await pool.query(
+    `SELECT c.customer_id AS id,
+            c.f_name AS firstName,
+            c.l_name AS lastName,
+            c.email,
+            c.contact_num AS contactNumber
+       FROM customer c
+      WHERE c.customer_id = ?`,
+    [id]
+  );
+  return row || null;
+}
+
+async function findBookingsByCustomer(customerId) {
+  const [rows] = await pool.query(
+    `SELECT b.booking_id AS id,
+            ${REFERENCE} AS reference,
+            ${SERVICES_SUBQUERY} AS services,
+            DATE_FORMAT(b.event_date, '%Y-%m-%d') AS eventDate,
+            ${START_MINUTES} AS startMinutes,
+            ${END_MINUTES} AS endMinutes,
+            b.status,
+            b.total_amount AS totalAmount,
+            b.amount_paid AS amountPaid
+       FROM booking b
+      WHERE b.customer_id = ?
+      ORDER BY b.event_date DESC, b.start_time DESC`,
+    [customerId]
+  );
+  return rows;
+}
+
 module.exports = {
+  SORT_ORDERS,
+  DEFAULT_SORT,
   findPage,
   countMatching,
-  findSummary
+  findSummary,
+  findById,
+  findBookingsByCustomer,
 };
