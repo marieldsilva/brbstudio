@@ -18,6 +18,7 @@ import AdminServicesPage from './pages/AdminServicesPage.jsx';
 import AdminClientsPage from './pages/AdminClientsPage.jsx';
 import AdminVouchersPage from './pages/AdminVouchersPage.jsx';
 import AdminReportsPage from './pages/AdminReportsPage.jsx';
+import AdminNewBookingPage from './pages/AdminNewBookingPage.jsx';
 
 function RouteScrollManager() {
   const { pathname, hash } = useLocation();
@@ -56,6 +57,7 @@ export default function App() {
         <Route path="/admin/html/clients.html" element={<AdminClientsPage />} />
         <Route path="/admin/html/vouchers.html" element={<AdminVouchersPage />} />
         <Route path="/admin/html/reports.html" element={<AdminReportsPage />} />
+        <Route path="/admin/html/new-booking.html" element={<AdminNewBookingPage />} />
         <Route
           path="*"
           element={(
