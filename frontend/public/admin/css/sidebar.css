@@ -259,13 +259,17 @@
 }
 
 @media (max-width: 47.5rem) {
+  .admin-main {
+    margin-left: 0;
+  }
+
   .sidebar {
     width: min(var(--sidebar-width), 100vw);
   }
 
   .sidebar-toggle {
-    right: 0.75rem;
-    left: auto;
+    right: auto;
+    left: calc(min(var(--sidebar-width), 100vw) - 3.75rem);
   }
 
   .admin-layout--sidebar-collapsed .sidebar-toggle {

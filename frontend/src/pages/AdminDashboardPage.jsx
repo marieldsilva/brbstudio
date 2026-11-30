@@ -193,31 +193,33 @@ function AdminDashboardPage() {
 
           {scheduleStatus && <p className="status-message" role="status">{scheduleStatus}</p>}
           {schedule?.columns?.length > 0 && scheduleHours && (
-            <div
-              className="panel schedule"
-              style={{
-                '--column-count': schedule.columns.length,
-                '--hour-count': scheduleHours.close - scheduleHours.open,
-              }}
-            >
-              <div className="schedule__corner"></div>
-              <div className="schedule__services">
-                {schedule.columns.map((column) => (
-                  <div className="schedule__service" key={column.serviceId}>{column.serviceName}</div>
-                ))}
-              </div>
-              <ol className="schedule__hours">
-                {Array.from({ length: scheduleHours.close - scheduleHours.open + 1 }, (_, index) => {
-                  const hour = scheduleHours.open + index;
-                  return <li className="schedule__hour" style={{ '--index': index }} key={hour}>{formatHour(hour)}</li>;
-                })}
-              </ol>
-              <div className="schedule__columns">
-                {schedule.columns.map((column) => (
-                  <div className="schedule__column" data-service-id={column.serviceId} key={column.serviceId}>
-                    {column.bookings.map(renderEvent)}
-                  </div>
-                ))}
+            <div className="schedule-scroll" role="region" aria-label="Day schedule by service" tabIndex={0}>
+              <div
+                className="panel schedule"
+                style={{
+                  '--column-count': schedule.columns.length,
+                  '--hour-count': scheduleHours.close - scheduleHours.open,
+                }}
+              >
+                <div className="schedule__corner"></div>
+                <div className="schedule__services">
+                  {schedule.columns.map((column) => (
+                    <div className="schedule__service" key={column.serviceId}>{column.serviceName}</div>
+                  ))}
+                </div>
+                <ol className="schedule__hours">
+                  {Array.from({ length: scheduleHours.close - scheduleHours.open + 1 }, (_, index) => {
+                    const hour = scheduleHours.open + index;
+                    return <li className="schedule__hour" style={{ '--index': index }} key={hour}>{formatHour(hour)}</li>;
+                  })}
+                </ol>
+                <div className="schedule__columns">
+                  {schedule.columns.map((column) => (
+                    <div className="schedule__column" data-service-id={column.serviceId} key={column.serviceId}>
+                      {column.bookings.map(renderEvent)}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           )}

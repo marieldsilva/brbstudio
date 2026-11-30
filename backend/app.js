@@ -31,11 +31,13 @@ const adminWorkshopRoutes = require('./routes/adminWorkshopRoutes');
 const customerBookingRoutes = require('./routes/customerBookingRoutes');
 const customerDashboardRoutes = require('./routes/customerDashboardRoutes');
 const contractRoutes = require('./routes/contractRoutes');
+const webhookRoutes = require('./routes/webhookRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const FRONTEND_DIST_ROOT = path.join(__dirname, '..', 'frontend', 'dist');
 
+app.use('/api/webhooks', webhookRoutes);
 app.use(express.json());
 app.use(sessionMiddleware);
 app.use(requireAdminPage);
@@ -118,6 +120,7 @@ app.listen(PORT, async () => {
       ...(await blockedDateModel.verifySchema()),
       ...(await paymentModel.verifySchema()),
       ...(await voucherModel.verifySchema()),
+      ...(await adminModel.verifySchema()),
       ...(await rescheduleModel.verifySchema()),
     ];
     problems.forEach((problem) => console.warn(`Database warning: ${problem}`));

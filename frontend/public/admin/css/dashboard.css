@@ -135,6 +135,11 @@
   color: var(--color-brand-dark);
 }
 
+.schedule-scroll {
+  max-width: 100%;
+  min-width: 0;
+}
+
 .schedule {
   --time-width: 4.5rem;
   --column-min: 8.5rem;
@@ -232,6 +237,24 @@
   .upcoming__list {
     flex: none;
     max-height: 11rem;
+  }
+}
+
+@media (max-width: 47.5rem) {
+  .schedule-scroll {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .schedule {
+    width: max-content;
+    min-width: 100%;
+    grid-template-columns: var(--time-width) max-content;
+  }
+
+  .schedule__corner,
+  .schedule__services {
+    position: static;
   }
 }
 

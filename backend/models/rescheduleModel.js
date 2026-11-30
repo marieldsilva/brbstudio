@@ -17,6 +17,8 @@ const REQUIRED_COLUMNS = [
   'reviewed_at',
 ];
 
+// The "original" schedule shown to the admin is the booking's live schedule,
+// so it stays correct even if the booking was edited after the request was sent.
 async function findPending() {
   const [rows] = await pool.query(
     `SELECT rr.request_id AS id,
@@ -97,6 +99,7 @@ async function updatePending(connection, id, { date, startTime, endTime }) {
   );
 }
 
+// Latest request of a booking, shown to the customer in My Bookings.
 async function findLatestByBooking(bookingId) {
   const [[row]] = await pool.query(
     `SELECT status,

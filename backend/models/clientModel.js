@@ -4,6 +4,7 @@ const { ONGOING_STATUSES } = require('../config/bookingRules');
 const { MODELING_WORKSHOP_PATTERN, ONGOING_WORKSHOP_STATUSES } = require('../config/workshopRules');
 const { REFERENCE, START_MINUTES, END_MINUTES, SERVICES_SUBQUERY } = require('./bookingSql');
 
+// Whitelist: the sort key from the request never reaches the SQL text directly.
 const SORT_ORDERS = {
   mostBookings: 'totalBookings DESC, totalPaid DESC, c.f_name ASC',
   highestPaid: 'totalPaid DESC, totalBookings DESC, c.f_name ASC',
@@ -14,6 +15,7 @@ const SORT_ORDERS = {
 
 const DEFAULT_SORT = 'mostBookings';
 
+// Rejected bookings were never accepted, so they do not count toward a client's activity.
 const COUNTED_BOOKING = `b.status <> '${BOOKING_STATUS.REJECTED}'`;
 
 const HAS_ONGOING_WORKSHOP = `EXISTS (
@@ -69,6 +71,7 @@ async function countMatching(search) {
   return row.total;
 }
 
+// Totals for the summary cards. Always for every client, whatever the search box says.
 async function findSummary() {
   const [[row]] = await pool.query(
     `SELECT COUNT(*) AS totalClients,
